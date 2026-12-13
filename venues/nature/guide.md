@@ -18,6 +18,7 @@ Distilled from official Nature Portfolio specs, `nature-skills/nature-figure`, a
 - **Hero Panel Rule**: Prefer one dominant **hero panel** plus subordinate evidence panels over equal-sized grids.
 - **Palette**: Use unified method families across all panels (`DEFAULT_COLORS` or `nmi_pastel` for dense NMI-style multi-panel pages). Reserve green/red mainly for directional gains/drops, never as the sole cue without redundant shape/dash/label.
 - **Clean Axes**: Remove top/right spines, no background gridlines, frameless legends, prefer direct labels when uncluttered.
+- **Dense Multi-Panel Tricks** (from `figures4papers`): For 4+ panel comparisons sharing identical methods, dedicate one `ax.set_axis_off()` sub-panel solely to the shared legend; for ablation bars, vary `alpha` (0.2→1.0) on one base hue or add subtle hatch patterns for grayscale clarity.
 
 ## 4. Pre-Submission QA
 - State `n`, biological/technical replicates, center/spread statistic (SD/SEM/CI), statistical test, and multiple-comparison correction.

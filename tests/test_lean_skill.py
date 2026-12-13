@@ -21,6 +21,9 @@ def test_all_venues_load():
         assert spec["dimensions"]["double_col_mm"] > spec["dimensions"]["single_col_mm"]
         assert spec["typography"]["min_font_pt"] >= 4.5
 
+    for pal in ("soft_line", "soft_bar", "paper_blue", "nmi_pastel"):
+        apply_venue("nature", palette=pal)
+
 
 def test_ccf_a_and_nature_variants():
     neurips = load_venue("ccf-a", variant="neurips")

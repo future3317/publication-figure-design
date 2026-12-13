@@ -63,3 +63,14 @@ Before accepting a render, answer:
 7. Is the legend complete in one place, and are condition labels readable at final size?
 
 If any answer is unclear, redesign the composition before changing colors or fonts. A palette adjustment cannot repair an overloaded encoding grammar.
+
+## High Data-Ink Rules (Distilled from Tufte & Modern ML Plots)
+
+1. **Gray first, highlight selectively**: Default context/baselines to neutral gray (`#666666` / `#8A9099`); reserve one semantic accent for the focal method or finding. Keep <= 4 distinct hues per panel.
+2. **Direct labels over legends**: Label endpoints or clusters directly when sparse; use a single compact frameless legend (or a dedicated `ax.set_axis_off()` legend panel in dense multi-panels) only when direct labels would collide.
+3. **No gridlines by default**: Omit grids, or use horizontal-only dashed grids at 8–15% opacity; never add vertical gridlines unless aligning specific events.
+4. **Range-frame axes & clean ticks**: Trim spines to data bounds (`spines['bottom'].set_bounds(xmin, xmax)`) when helpful; use plain human-readable numbers on log axes (`10, 100, 1k`) and add subtle `↓better` / `↑better` direction cues on benchmark metrics.
+5. **No dual y-axes, no 3D, no pie charts**: Replace dual y-axes with vertically stacked small multiples sharing an x-axis; replace pie charts with sorted horizontal bars.
+6. **Show comparison context & annotate the notable**: Always include a baseline/reference line or shaded band, and directly annotate key peaks, thresholds, or regime transitions.
+7. **Don't chart what a sentence says**: 1–2 standalone numbers belong in prose, not a 2-bar figure.
+

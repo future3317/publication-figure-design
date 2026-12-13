@@ -19,6 +19,16 @@ PALETTES: dict[str, list[str]] = {
     "tol_bright": ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB"],
     "tol_muted": ["#332288", "#88CCEE", "#44AA99", "#117733", "#999933", "#DDCC77", "#CC6677", "#882255", "#AA4499"],
     "nmi_pastel": ["#484878", "#7884B4", "#B4C0E4", "#E4E4F0", "#E4CCD8", "#F0C0CC"],
+    # Distilled from nice-figures (modern low-saturation ML/scientific palettes)
+    "soft_line": ["#6A9CC9", "#D9A04E", "#7AA890", "#C45D7C"],
+    "soft_bar": ["#D8704C", "#EBC5A8", "#5C5B58", "#C9C5BA"],
+    "soft_multiline": ["#3FAB91", "#E69BB0", "#3B6E4D", "#E0B057", "#6A9CC9"],
+    # Distilled from paper-style (unified LaTeX + Matplotlib low-saturation themes)
+    "paper_red": ["#A72B4A", "#3D4F5F", "#D4734E", "#8A9099", "#EAA8B9"],
+    "paper_blue": ["#416991", "#3C4A57", "#6A8FA8", "#8A9099", "#B4C9DE"],
+    "paper_gold": ["#8E7344", "#564D3D", "#B89A5E", "#8A9099", "#DDCEB5"],
+    "paper_green": ["#24604A", "#2A4438", "#4A8A6A", "#8A9099", "#A8EACF"],
+    "paper_purple": ["#5C2870", "#3E2548", "#8A5CA0", "#8A9099", "#DFA8EA"],
 }
 
 
@@ -115,6 +125,7 @@ def apply_venue(
         "font.family": "sans-serif" if "Times" not in fonts[0] else "serif",
         "font.sans-serif": fonts,
         "font.serif": fonts,
+        "mathtext.fontset": "dejavusans" if "Times" not in fonts[0] else "stix",
         "font.size": base_pt,
         "axes.labelsize": base_pt,
         "axes.titlesize": title_pt,
