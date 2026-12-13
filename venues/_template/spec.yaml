@@ -1,0 +1,36 @@
+name: template
+display_name: "Venue Display Name"
+category: journal  # journal | conference
+status: draft      # verified | draft
+source_url: ""
+
+dimensions:
+  single_col_mm: 85.0
+  double_col_mm: 175.0
+  max_height_mm: 230.0
+  tolerance_mm: 3.0
+
+typography:
+  font_family: ["Arial", "Helvetica", "DejaVu Sans"]
+  min_font_pt: 6.0
+  base_font_pt: 7.0
+  tick_font_pt: 6.5
+  title_font_pt: 8.0
+  panel_label_pt: 8.0
+  panel_label_style: "bold_lower"  # bold_lower (a) | bold_upper (A) | paren_lower ((a))
+
+strokes:
+  axes_linewidth: 0.75
+  line_width: 1.25
+  tick_width: 0.75
+
+export:
+  vector_formats: ["pdf", "eps", "svg"]
+  raster_min_dpi: 300
+  editable_text: true
+  background_grid: false
+
+palette:
+  categorical: ["#2166AC", "#B2182B", "#1B7837", "#F1A340", "#762A83", "#666666"]
+  accent: "#B2182B"
+  neutral: "#888888"

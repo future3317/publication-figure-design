@@ -1,0 +1,44 @@
+name: iop
+display_name: "IOP Publishing (Nanotechnology, J. Phys., etc.)"
+category: journal
+status: verified
+source_url: "https://publishingsupport.iopscience.iop.org/questions/figures-journal-articles/"
+
+dimensions:
+  single_col_mm: 85.0      # 84–85 mm (~3.33 in)
+  double_col_mm: 150.0     # 150–174 mm (some journals up to 180 mm)
+  max_height_mm: 234.0
+  tolerance_mm: 4.0
+  variants:
+    wide:
+      single_col_mm: 85.0
+      double_col_mm: 174.0
+
+typography:
+  font_family: ["Helvetica", "Arial", "Times New Roman", "DejaVu Sans"]
+  min_font_pt: 8.0         # IOP requires >= 8 pt at final size
+  base_font_pt: 8.5
+  tick_font_pt: 8.0
+  title_font_pt: 9.0
+  panel_label_pt: 9.0
+  panel_label_style: "paren_lower"
+
+strokes:
+  min_linewidth_pt: 0.3    # >= 0.3 pt (0.1 mm)
+  axes_linewidth: 0.75
+  line_width: 1.25
+  tick_width: 0.75
+
+export:
+  vector_formats: ["eps", "pdf", "svg"]
+  raster_min_dpi: 300      # photos >= 300 dpi
+  combo_min_dpi: 600       # combo >= 600 dpi
+  line_art_min_dpi: 1200   # pure line-art bitmap >= 1200 dpi
+  editable_text: true
+  background_grid: false
+  forbid_alpha_tiff: true
+
+palette:
+  categorical: ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#666666"]
+  accent: "#D55E00"
+  neutral: "#808080"

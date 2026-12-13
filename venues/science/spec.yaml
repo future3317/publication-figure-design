@@ -1,0 +1,38 @@
+name: science
+display_name: "Science & Science Advances (AAAS)"
+category: journal
+status: verified
+source_url: "https://www.science.org/cms/asset/67f37ac8-4d02-4625-8a05-230568cb8323/author_prep_guide_2025.pdf"
+
+dimensions:
+  single_col_mm: 90.0
+  double_col_mm: 183.0
+  max_height_mm: 230.0
+  tolerance_mm: 3.0
+
+typography:
+  font_family: ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"]
+  min_font_pt: 6.0
+  base_font_pt: 8.0
+  tick_font_pt: 7.0
+  title_font_pt: 8.5
+  panel_label_pt: 10.0
+  panel_label_style: "bold_lower"  # a, b, c at 10 pt
+
+strokes:
+  min_linewidth_pt: 0.5
+  axes_linewidth: 0.75
+  line_width: 1.25
+  tick_width: 0.75
+
+export:
+  vector_formats: ["pdf", "eps", "svg"]
+  raster_min_dpi: 300
+  editable_text: true
+  background_grid: false
+  forbid_alpha_tiff: true
+
+palette:
+  categorical: ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#666666"]
+  accent: "#D55E00"
+  neutral: "#777777"

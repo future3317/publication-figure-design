@@ -1,0 +1,39 @@
+name: ieee
+display_name: "IEEE Transactions & Conferences"
+category: journal
+status: verified
+source_url: "https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/improve-your-graphics/"
+
+dimensions:
+  single_col_mm: 88.9      # 3.50 in
+  double_col_mm: 181.9     # 7.16 in
+  max_height_mm: 228.6     # 9.0 in
+  tolerance_mm: 3.0
+
+typography:
+  font_family: ["Helvetica", "Times New Roman", "Arial", "Cambria", "DejaVu Sans"]
+  min_font_pt: 7.0
+  base_font_pt: 9.0
+  tick_font_pt: 8.0
+  title_font_pt: 9.5
+  panel_label_pt: 9.0
+  panel_label_style: "paren_lower"
+
+strokes:
+  min_linewidth_pt: 0.5
+  axes_linewidth: 0.75
+  line_width: 1.3
+  tick_width: 0.75
+
+export:
+  vector_formats: ["pdf", "eps"]
+  raster_min_dpi: 300
+  line_art_min_dpi: 600
+  editable_text: true
+  background_grid: false
+  forbid_alpha_tiff: true
+
+palette:
+  categorical: ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#666666"]
+  accent: "#D55E00"
+  neutral: "#666666"

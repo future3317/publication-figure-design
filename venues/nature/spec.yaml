@@ -1,0 +1,48 @@
+name: nature
+display_name: "Nature & Nature Portfolio"
+category: journal
+status: verified
+source_url: "https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/"
+
+dimensions:
+  single_col_mm: 89.0      # 3.50 in
+  onehalf_col_mm: 120.0    # 1.5 col (120–136 mm)
+  double_col_mm: 183.0     # 7.20 in
+  max_height_mm: 170.0     # main figure; Extended Data up to 247 mm
+  tolerance_mm: 3.0
+  variants:
+    onehalf_wide:
+      single_col_mm: 89.0
+      double_col_mm: 136.0
+    extended_data:
+      single_col_mm: 89.0
+      double_col_mm: 183.0
+      max_height_mm: 247.0
+
+typography:
+  font_family: ["Arial", "Helvetica", "Helvetica Neue", "Liberation Sans", "DejaVu Sans"]
+  min_font_pt: 5.0
+  base_font_pt: 7.0
+  tick_font_pt: 6.0
+  title_font_pt: 7.5
+  panel_label_pt: 8.0
+  panel_label_style: "bold_lower"  # a, b, c (8 pt bold lowercase, no parentheses)
+
+strokes:
+  min_linewidth_pt: 0.25
+  axes_linewidth: 0.7
+  line_width: 1.2
+  tick_width: 0.6
+
+export:
+  vector_formats: ["pdf", "eps", "svg"]
+  raster_min_dpi: 300
+  editable_text: true
+  background_grid: false
+  forbid_alpha_tiff: true
+
+palette:
+  categorical: ["#0F4D92", "#8BCF8B", "#B64342", "#42949E", "#9A4D8E", "#767676"]
+  nmi_pastel: ["#484878", "#7884B4", "#B4C0E4", "#E4E4F0", "#E4CCD8", "#F0C0CC"]
+  accent: "#B64342"
+  neutral: "#767676"

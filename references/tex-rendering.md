@@ -2,8 +2,8 @@
 
 Use the TeX backend when the figure benefits from native TikZ/PGFPlots geometry,
 manuscript-matched typography, or an editable vector PDF. TeX is a renderer choice,
-not a license to change the scientific contract: the same `TaskSpec`, `BindingMap`,
-`StyleSpec`, `RenderTrace`, and final-size QA apply as for Python and R.
+not a license to change the scientific contract: preserve exact data semantics,
+venue dimensions, typography, and inspect the final-size rendered PDF.
 
 ## Backend decision
 
@@ -56,8 +56,7 @@ build directory, timeout, and recorded command; otherwise keep shell escape disa
 ## Typography and export
 
 Use the same font policy as the manuscript, keep the active hierarchy at final size,
-and verify embedded fonts with `scripts/audit_pdf_text.py` plus the platform PDF/font
-inspection available in the QA environment. Preserve vector text and strokes in the
+and verify embedded fonts and page dimensions with `lib/check_fig.py <figure.pdf> --venue <venue>`. Preserve vector text and strokes in the
 PDF; rasterize only embedded image layers. Export the editable PDF (and SVG/TikZ source
 when requested) together with a PNG preview at the declared physical dimensions and
 resolution. Reopen the output and check page geometry, clipping, color contrast,

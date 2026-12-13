@@ -1,0 +1,36 @@
+name: _default
+display_name: "General Scientific Publication (Default)"
+category: journal
+status: verified
+source_url: ""
+
+dimensions:
+  single_col_mm: 89.0
+  double_col_mm: 183.0
+  max_height_mm: 230.0
+  tolerance_mm: 5.0
+
+typography:
+  font_family: ["Arial", "Helvetica", "DejaVu Sans"]
+  min_font_pt: 6.0
+  base_font_pt: 7.5
+  tick_font_pt: 7.0
+  title_font_pt: 8.5
+  panel_label_pt: 9.0
+  panel_label_style: "bold_lower"
+
+strokes:
+  axes_linewidth: 0.8
+  line_width: 1.4
+  tick_width: 0.8
+
+export:
+  vector_formats: ["pdf", "svg"]
+  raster_min_dpi: 300
+  editable_text: true
+  background_grid: false
+
+palette:
+  categorical: ["#2166AC", "#B2182B", "#1B7837", "#F1A340", "#762A83", "#666666"]
+  accent: "#B2182B"
+  neutral: "#888888"

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Publication Figure Design"
-  short_description: "Compile, reconstruct, and audit publication-grade scientific figures"
-  default_prompt: "Use $publication-figure-design for manuscript figures: build the ScientificContract, retrieve role-separated references, compile ReferenceDNA/StyleCapsule/JournalProfile into a DesignPacket, render with RenderTrace, apply deterministic DesignPatch repairs, and pass layered QA before export."

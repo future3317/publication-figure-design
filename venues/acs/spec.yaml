@@ -1,0 +1,42 @@
+name: acs
+display_name: "ACS Publications (JACS, ACS Nano, Nano Letters, ACS Catalysis, etc.)"
+category: journal
+status: verified
+source_url: "https://publish.acs.org/publish/author_guidelines?coden=jacsat#graphics"
+
+dimensions:
+  single_col_mm: 84.6      # <= 3.33 in (240 pt)
+  double_col_mm: 177.8     # 4.167–7.0 in (105.8–177.8 mm)
+  max_height_mm: 232.8     # <= 9.167 in (incl. caption)
+  toc_width_mm: 82.5       # 3.25 in
+  toc_height_mm: 44.5      # 1.75 in
+  tolerance_mm: 3.0
+
+typography:
+  font_family: ["Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"]
+  min_font_pt: 4.5         # >= 4.5 pt general; ACS Catalysis >= 8 pt
+  base_font_pt: 8.0
+  tick_font_pt: 7.0
+  title_font_pt: 8.5
+  panel_label_pt: 8.5
+  panel_label_style: "paren_lower"  # (a), (b), (c)
+
+strokes:
+  min_linewidth_pt: 0.5
+  axes_linewidth: 0.75
+  line_width: 1.3
+  tick_width: 0.75
+
+export:
+  vector_formats: ["pdf", "eps", "svg"]
+  raster_min_dpi: 300      # color >= 300 dpi
+  grayscale_min_dpi: 600   # grayscale >= 600 dpi
+  line_art_min_dpi: 1200   # B&W line art >= 1200 dpi
+  editable_text: true
+  background_grid: false
+  forbid_alpha_tiff: true
+
+palette:
+  categorical: ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
+  accent: "#D55E00"
+  neutral: "#777777"
