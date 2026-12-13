@@ -16,3 +16,15 @@ def test_retrieval_returns_separate_roles_and_cross_type_style():
     assert "reference_alignment_score" in result["style_reference"][0]
     assert "aesthetic_quality_score" in result["style_reference"][0]
     assert result["style_reference"][0]["aesthetic_quality_score"] == 1.0
+
+
+def test_generated_archive_never_enters_reference_retrieval():
+    refs = [
+        {"id": "external", "scope": "references", "figure_type": "line_trend", "review_status": "reviewed", "lifecycle_state": "benchmarked", "visual_grammar": {"palette_roles": {"focus": "#123456"}}},
+        {"id": "generated", "scope": "generated-archive", "figure_type": "line_trend", "review_status": "reviewed", "lifecycle_state": "benchmarked", "visual_grammar": {"palette_roles": {"focus": "#123456"}}},
+    ]
+    result = MultiRoleReferenceRetriever(references=refs).retrieve_hybrid(
+        figure_type="line_trend", limit=3
+    )
+    for candidates in result.values():
+        assert all(item["id"] == "external" for item in candidates)

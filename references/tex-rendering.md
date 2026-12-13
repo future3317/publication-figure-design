@@ -2,8 +2,9 @@
 
 Use the TeX backend when the figure benefits from native TikZ/PGFPlots geometry,
 manuscript-matched typography, or an editable vector PDF. TeX is a renderer choice,
-not a license to change the scientific contract: the same `TaskSpec`, `BindingMap`,
-`StyleSpec`, `RenderTrace`, and final-size QA apply as for Python and R.
+not a license to change scientific meaning. The same scientific invariants, selected
+style requirements, and final-size visual QA apply as for Python and R. `TaskSpec`,
+`BindingMap`, and `RenderTrace` are used only with the optional session runner.
 
 ## Backend decision
 
@@ -11,8 +12,8 @@ not a license to change the scientific contract: the same `TaskSpec`, `BindingMa
   and colorbars; use **TikZ** for schematics, arrows, nodes, geometric overlays, and
   panel assembly. They may be combined in one `.tex` source with one final assembler.
 - Prefer `lualatex` or `xelatex` when the manuscript requires system/OpenType fonts;
-  use `pdflatex` only with a deliberate legacy-font policy. Record the selected engine
-  and version in `RenderPlan`/`ExportManifest`.
+  use `pdflatex` only with a deliberate legacy-font policy. Keep the compile command
+  and engine version with the reproducible source when they matter to rebuilding it.
 - If the requested TeX compiler or package is unavailable, stop the TeX render path
   and report the missing capability. Do not silently substitute Python or R.
 

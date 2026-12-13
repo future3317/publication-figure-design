@@ -11,7 +11,7 @@ Run automated checks on any generated script:
 ```bash
 python publication-figure-design/scripts/qa_validator.py <script.py>
 ```
-This validates AP-0 through CL-8 without human review. See `publication-figure-design/scripts/qa_validator.py` for the full check suite.
+This performs source-level checks only. It can flag patterns in plotting code but cannot establish that the rendered figure has the expected dimensions, legibility, contrast, spacing, or lack of clipping. Inspect the actual final-size output and use the `--output` checks in `references/export-specs.md` for measurable properties they support.
 
 ## Protocol Structure
 

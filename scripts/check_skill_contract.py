@@ -178,6 +178,20 @@ def validate_skill(root: Path | str) -> dict[str, object]:
         if not (root / relative).is_file():
             errors.append(f"Missing compiler resource: {relative}")
 
+    agent_metadata_path = root / "agents" / "openai.yaml"
+    if agent_metadata_path.is_file():
+        try:
+            agent_metadata = yaml.safe_load(agent_metadata_path.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError as exc:
+            agent_metadata = {}
+            errors.append(f"agents/openai.yaml is not valid YAML: {exc}")
+        prompt = str(agent_metadata.get("interface", {}).get("default_prompt", "")).lower()
+        for obsolete in ("scientificcontract", "designpacket", "rendertrace", "designpatch", "retrieve role-separated references"):
+            if obsolete in prompt:
+                errors.append(f"agents/openai.yaml default_prompt still requires the obsolete routine workflow: {obsolete}")
+        if not all(phrase in prompt for phrase in ("source data", "plotting source directly", "final-size output", "never auto-ingest task outputs", "session runner is optional")):
+            errors.append("agents/openai.yaml default_prompt must route ordinary work through direct source editing and final-size inspection")
+
     routed_text = (skill + "\n" + manifest_text).lower()
     for phrase in ("import figures4papers", "copy figures4papers", "assets/figures4papers"):
         if phrase in routed_text:

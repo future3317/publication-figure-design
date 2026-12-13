@@ -68,7 +68,8 @@ class TestSkillMdWorkflowHooks(unittest.TestCase):
 
     def test_figure_workflow_requires_a_rendered_deliverable_not_a_plan(self):
         self.assertIn("Create the requested figure", self.skill_md)
-        self.assertIn("Do not claim completion from source code or a QA JSON alone", self.skill_md)
+        self.assertIn("inspect the actual output at intended publication size", self.skill_md)
+        self.assertIn("Do not claim completion from source code or a QA report alone", self.skill_md)
 
 
 class TestWorkflowReferenceQueries(unittest.TestCase):

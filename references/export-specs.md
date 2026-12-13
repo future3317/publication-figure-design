@@ -27,3 +27,22 @@ with the reproducibility artifacts even when only PDF/PNG are requested for deli
 The concrete implementation belongs to the selected backend adapter. `save_cns_figure`
 and any other legacy helper may remain as a local convenience, but its name is not a
 production gate and it must not be copied verbatim into every script.
+
+## Lightweight output checks
+
+When the request specifies measurable output constraints, inspect the rendered file
+directly instead of inferring them from plotting code:
+
+```powershell
+& "D:\Anaconda\envs\piepaper\python.exe" scripts/qa_validator.py --output figure.png --expect-format png --size-mm 89 60 --min-dpi 300
+```
+
+Here `89 × 60 mm` is only an example; use the actual requested or journal dimensions.
+
+`--output` reopens raster files and can check embedded DPI and physical size; SVG is
+parsed and its declared physical size can be checked; PDF is reopened with the existing
+PyMuPDF dependency, and page size or text size can also be checked. The current checker
+does not inspect effective DPI of raster layers embedded in PDF/SVG, SVG font sizes,
+bounding-box clipping, color space, or transparency. Do not pass `--min-dpi` for vector
+output and do not treat an unsupported check as passed. Visual inspection at the
+intended final size remains required for layout, overlap, legibility, and clipping.

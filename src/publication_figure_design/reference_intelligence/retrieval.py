@@ -34,6 +34,8 @@ class HybridRetriever:
 
     @staticmethod
     def _eligible(record: Mapping[str, Any]) -> bool:
+        if record.get("scope", "references") != "references":
+            return False
         lifecycle = str(record.get("lifecycle_state", ""))
         status = str(record.get("review_status", ""))
         return lifecycle in {"benchmarked", "production"} or status in {"reviewed", "promoted"}

@@ -48,10 +48,13 @@ ambiguous curve grammar, or a panel that cannot be read at final size.
 
 ## Compilation contract
 
-Compile these rules into `LayoutSpec`, `TypographySpec`, `PaletteSpec`, and
-`ComponentSpec` during Design Spec/Binding. Renderers consume those tokens explicitly;
-they do not reinterpret this baseline through backend defaults. A concrete reference
-can change the grammar only after pixel inspection and an explicit recorded reason.
+When using the optional session runner, compile applicable rules into
+`LayoutSpec`, `TypographySpec`, `PaletteSpec`, and `ComponentSpec`; renderers consume
+those tokens instead of silently substituting defaults. In ordinary direct plotting,
+apply relevant rules in the source and inspect the actual output—do not create a packet
+or report just to prove that the baseline was considered. A concrete reference can
+change the grammar after inspecting its pixels; preserve scientific meaning and explain
+only material deviations.
 
 ## Scientific figure-design principles
 
@@ -119,8 +122,8 @@ loses almost no information, keep it in a table and do not create a redundant ch
 
 ## Mandatory preflight
 
-The figure-versus-table preflight, semantic family choice, mathematical-domain check,
-controlled-comparison check, object/uncertainty attachment check, and cross-figure color
-role check **must run before rendering**. Record their decisions in the TaskSpec or
-DesignPacket. A failed preflight blocks Render until the scientific contract or design
-spec is repaired.
+Before rendering, choose a figure only when it communicates patterns or relationships
+better than a compact table; preserve mathematical domains, controlled comparisons,
+uncertainty attachment, and stable color meaning across related figures. Apply these
+checks directly to the task and source. The optional runner may store them in its
+`TaskSpec`/`DesignPacket`; ordinary drawing does not require those artifacts.

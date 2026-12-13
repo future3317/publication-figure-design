@@ -15,7 +15,8 @@ No AI needed for automated checks — runs anywhere Python is installed.
 """
 
 from __future__ import annotations
-import argparse, ast, json, os, re, sys
+import argparse, ast, json, math, os, re, sys
+import xml.etree.ElementTree as ET
 from collections import Counter
 from dataclasses import dataclass, field
 from itertools import chain
@@ -322,6 +323,163 @@ def validate_source(source: str) -> dict[str, Any]:
     }
 
 
+def _svg_length_mm(value: str) -> float:
+    match = re.fullmatch(r"\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(mm|cm|in|pt|pc|px)?\s*", value)
+    if not match:
+        raise ValueError(f"unsupported SVG length: {value!r}")
+    amount, unit = float(match.group(1)), match.group(2) or "px"
+    result = amount * {"mm": 1.0, "cm": 10.0, "in": 25.4, "pt": 25.4 / 72, "pc": 25.4 / 6, "px": 25.4 / 96}[unit]
+    if not math.isfinite(result) or result <= 0:
+        raise ValueError(f"SVG length must be finite and positive: {value!r}")
+    return result
+
+
+def _canonical_format(value: str) -> str:
+    normalized = value.lower().lstrip(".")
+    return {"jpg": "jpeg", "tif": "tiff"}.get(normalized, normalized)
+
+
+def check_rendered_output(
+    path: str | Path,
+    *,
+    expected_format: str | None = None,
+    expected_size_mm: tuple[float, float] | None = None,
+    minimum_dpi: float | None = None,
+    minimum_font_pt: float | None = None,
+) -> list[Finding]:
+    """Check measurable properties of the actual exported file, not its source."""
+    output = Path(path)
+    findings: list[Finding] = []
+    if not output.is_file() or output.stat().st_size == 0:
+        return [Finding("OUT-001", False, "FAIL", "rendered output is missing or empty")]
+
+    suffix = output.suffix.lower().lstrip(".")
+    actual_kind = _canonical_format(suffix)
+    expected = _canonical_format(expected_format) if expected_format else None
+    if expected_size_mm is not None and (
+        len(expected_size_mm) != 2
+        or any(not math.isfinite(value) or value <= 0 for value in expected_size_mm)
+    ):
+        return [Finding("OUT-005", False, "FAIL", "requested physical dimensions must be finite positive millimetre values")]
+    if minimum_dpi is not None and (not math.isfinite(minimum_dpi) or minimum_dpi <= 0):
+        return [Finding("OUT-004", False, "FAIL", "minimum DPI must be a finite positive value")]
+    if minimum_font_pt is not None and (not math.isfinite(minimum_font_pt) or minimum_font_pt <= 0):
+        return [Finding("OUT-006", False, "FAIL", "minimum font size must be a finite positive value")]
+    if expected and actual_kind != expected:
+        findings.append(Finding("OUT-002", False, "FAIL", f"file extension .{suffix} does not match requested format {expected}"))
+        return findings
+
+    if actual_kind in {"png", "jpeg", "tiff", "webp", "bmp"}:
+        from PIL import Image
+
+        try:
+            with Image.open(output) as image:
+                actual_format = (image.format or "").lower()
+                size_px = image.size
+                dpi = image.info.get("dpi")
+                image.verify()
+            with Image.open(output) as image:
+                image.load()
+        except Exception as exc:
+            return [Finding("OUT-003", False, "FAIL", f"raster output cannot be reopened: {exc}")]
+        if expected and _canonical_format(actual_format) != expected:
+            findings.append(Finding("OUT-002", False, "FAIL", f"file content is {actual_format}, not requested {expected}"))
+        else:
+            findings.append(Finding("OUT-003", True, "PASS", f"raster output reopens; actual size is {size_px[0]}x{size_px[1]} px"))
+        if minimum_dpi is not None or expected_size_mm is not None:
+            try:
+                dpi_x, dpi_y = (float(dpi[0]), float(dpi[1]))
+                dpi_valid = math.isfinite(dpi_x) and math.isfinite(dpi_y) and dpi_x > 0 and dpi_y > 0
+            except (TypeError, ValueError, IndexError):
+                dpi_valid = False
+            if not dpi_valid:
+                findings.append(Finding("OUT-004", False, "FAIL", "raster DPI metadata is missing or invalid; physical-size contract cannot be verified"))
+            else:
+                if minimum_dpi is not None and min(dpi_x, dpi_y) + 0.1 < minimum_dpi:
+                    findings.append(Finding("OUT-004", False, "FAIL", f"actual DPI {dpi_x:g}x{dpi_y:g} is below required {minimum_dpi:g}"))
+                elif minimum_dpi is not None:
+                    findings.append(Finding("OUT-004", True, "PASS", f"actual DPI {dpi_x:g}x{dpi_y:g} meets {minimum_dpi:g}"))
+                if expected_size_mm is not None:
+                    actual_mm = (size_px[0] * 25.4 / dpi_x, size_px[1] * 25.4 / dpi_y)
+                    expected_px = tuple(round(mm * dpi / 25.4) for mm, dpi in zip(expected_size_mm, (dpi_x, dpi_y)))
+                    if size_px != expected_px:
+                        findings.append(Finding("OUT-005", False, "FAIL", f"actual pixel size {size_px} does not match requested {expected_size_mm[0]:g}x{expected_size_mm[1]:g} mm at embedded DPI ({actual_mm[0]:.2f}x{actual_mm[1]:.2f} mm)"))
+                    else:
+                        findings.append(Finding("OUT-005", True, "PASS", f"actual physical size is {actual_mm[0]:.2f}x{actual_mm[1]:.2f} mm"))
+        return findings
+
+    if suffix == "svg":
+        try:
+            root = ET.parse(output).getroot()
+            if root.tag.rsplit("}", 1)[-1] != "svg":
+                raise ValueError("root element is not svg")
+            width, height = root.get("width"), root.get("height")
+            if width is None or height is None:
+                raise ValueError("SVG must declare physical width and height")
+            actual_mm = (_svg_length_mm(width), _svg_length_mm(height))
+        except (ET.ParseError, OSError, ValueError) as exc:
+            return [Finding("OUT-003", False, "FAIL", f"SVG output cannot be reopened or sized: {exc}")]
+        findings.append(Finding("OUT-003", True, "PASS", f"SVG parses; physical size is {actual_mm[0]:.2f}x{actual_mm[1]:.2f} mm"))
+        if expected_size_mm is not None and not all(math.isclose(actual, requested, rel_tol=0, abs_tol=0.01) for actual, requested in zip(actual_mm, expected_size_mm)):
+            findings.append(Finding("OUT-005", False, "FAIL", f"actual SVG size {actual_mm[0]:.2f}x{actual_mm[1]:.2f} mm does not match requested {expected_size_mm[0]:g}x{expected_size_mm[1]:g} mm"))
+        elif expected_size_mm is not None:
+            findings.append(Finding("OUT-005", True, "PASS", "SVG physical dimensions match the requested size"))
+        if minimum_dpi is not None:
+            findings.append(Finding("OUT-004", False, "FAIL", "DPI is not applicable to vector SVG output; verify any embedded raster layers separately"))
+        if minimum_font_pt is not None:
+            findings.append(Finding("OUT-006", False, "FAIL", "SVG font-size audit is not implemented; final-size text must be inspected manually"))
+        return findings
+
+    if suffix == "pdf":
+        data = output.read_bytes()
+        if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-2048:]:
+            return [Finding("OUT-003", False, "FAIL", "PDF signature or end marker is invalid")]
+        try:
+            import fitz
+        except ImportError:
+            return [Finding("OUT-003", False, "FAIL", "PDF cannot be fully reopened; install the existing PyMuPDF vector extra in piepaper")]
+        try:
+            with fitz.open(output) as document:
+                if not document:
+                    raise ValueError("PDF contains no pages")
+                page_count = len(document)
+                page = document[0].rect
+        except Exception as exc:
+            return [Finding("OUT-003", False, "FAIL", f"PDF cannot be reopened: {exc}")]
+        findings.append(Finding("OUT-003", True, "PASS", f"PDF reopens; it contains {page_count} page(s)"))
+        if expected_size_mm is not None:
+            if page_count != 1:
+                findings.append(Finding("OUT-005", False, "FAIL", f"expected one-page figure, found {page_count} pages"))
+            else:
+                actual_mm = (page.width * 25.4 / 72, page.height * 25.4 / 72)
+                if not all(math.isclose(actual, requested, rel_tol=0, abs_tol=0.01) for actual, requested in zip(actual_mm, expected_size_mm)):
+                    findings.append(Finding("OUT-005", False, "FAIL", f"actual PDF page is {actual_mm[0]:.2f}x{actual_mm[1]:.2f} mm, not requested {expected_size_mm[0]:g}x{expected_size_mm[1]:g} mm"))
+                else:
+                    findings.append(Finding("OUT-005", True, "PASS", f"actual PDF page size is {actual_mm[0]:.2f}x{actual_mm[1]:.2f} mm"))
+        if minimum_dpi is not None:
+            findings.append(Finding("OUT-004", False, "FAIL", "embedded PDF raster-layer DPI is not audited; verify raster layers separately"))
+        if minimum_font_pt is not None:
+            try:
+                from audit_pdf_text import audit_pdf
+                report = audit_pdf(data, minimum_font_pt)
+            except (ImportError, ValueError) as exc:
+                findings.append(Finding("OUT-006", False, "FAIL", f"PDF text sizes cannot be audited: {exc}"))
+            else:
+                if not report["auditable"]:
+                    findings.append(Finding("OUT-006", False, "FAIL", "PDF contains no auditable text runs; font-size contract remains unverified"))
+                elif report["below_minimum_count"]:
+                    findings.append(Finding("OUT-006", False, "FAIL", f"{report['below_minimum_count']} PDF text runs are below {minimum_font_pt:g} pt"))
+                else:
+                    findings.append(Finding("OUT-006", True, "PASS", f"all {report['text_run_count']} audited PDF text runs meet {minimum_font_pt:g} pt"))
+        return findings
+
+    if expected or expected_size_mm is not None or minimum_dpi is not None or minimum_font_pt is not None:
+        findings.append(Finding("OUT-003", False, "FAIL", f"no output validator is available for .{suffix or 'unknown'}"))
+    else:
+        findings.append(Finding("OUT-003", True, "WARN", f"output type .{suffix or 'unknown'} is not deeply inspected"))
+    return findings
+
+
 def _read_source(value: str) -> tuple[str, str]:
     path = Path(value)
     if path.is_file():
@@ -333,18 +491,47 @@ def _read_source(value: str) -> tuple[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", help="Plotting source file or inline source text.")
+    parser.add_argument("source", nargs="?", help="Optional plotting source file or inline source text.")
+    parser.add_argument("--output", type=Path, help="Inspect one actual rendered output file.")
+    parser.add_argument("--expect-format", help="Required output format, for example pdf, png, or svg.")
+    parser.add_argument("--size-mm", nargs=2, type=float, metavar=("WIDTH", "HEIGHT"), help="Required physical output size in millimetres.")
+    parser.add_argument("--min-dpi", type=float, help="Minimum effective DPI for raster output.")
+    parser.add_argument("--min-font-pt", type=float, help="Minimum font size to verify in a PDF output.")
     parser.add_argument("--journal", help="Reserved for journal-specific extensions.")
     parser.add_argument("--json", dest="json_path", type=Path, help="Write structured JSON report.")
     args = parser.parse_args(argv)
-    try:
-        source, label = _read_source(args.source)
-    except (FileNotFoundError, OSError) as exc:
-        parser.error(str(exc))
-    report = validate_source(source)
-    print(f"Academic Figure Source QA: {report['status']}")
-    print(f"Source: {label}")
-    for finding in report["findings"]:
+    if not args.source and not args.output:
+        parser.error("provide a plotting source, --output, or both")
+    if args.min_dpi is not None and args.min_dpi <= 0:
+        parser.error("--min-dpi must be positive")
+    if args.min_font_pt is not None and args.min_font_pt <= 0:
+        parser.error("--min-font-pt must be positive")
+
+    findings: list[dict[str, Any]] = []
+    if args.source:
+        try:
+            source, label = _read_source(args.source)
+        except (FileNotFoundError, OSError) as exc:
+            parser.error(str(exc))
+        source_report = validate_source(source)
+        print(f"Source: {label}")
+        findings.extend(source_report["findings"])
+    if args.output:
+        output_findings = check_rendered_output(
+            args.output,
+            expected_format=args.expect_format,
+            expected_size_mm=tuple(args.size_mm) if args.size_mm else None,
+            minimum_dpi=args.min_dpi,
+            minimum_font_pt=args.min_font_pt,
+        )
+        findings.extend({"check_id": item.check_id, "category": item.category, "pass": item.pass_, "message": item.message, "line": item.line} for item in output_findings)
+    summary = Counter(item["category"].lower() for item in findings)
+    ready = summary["fail"] == 0
+    status = "READY" if ready else "FIX"
+    report = {"ready": ready, "status": status, "summary": {key: summary[key] for key in ("pass", "fail", "warn")}, "findings": findings}
+    title = "Academic Figure Output QA" if args.output and not args.source else "Academic Figure Source QA" if args.source and not args.output else "Academic Figure QA"
+    print(f"{title}: {status}")
+    for finding in findings:
         print(f"  [{finding['category']}] {finding['check_id']}: {finding['message']}")
     summary = report["summary"]
     print(f"Summary: {summary['pass']} PASS, {summary['fail']} FAIL, {summary['warn']} WARN")

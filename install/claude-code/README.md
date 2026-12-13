@@ -23,7 +23,7 @@ Runtime bundle:
 - `sources/registry.yaml`
 - `docs/maintenance/runtime-and-evaluation.md`
 
-Generated: 2026-10-19 16:14 UTC
+Generated: 2026-11-03 02:52 UTC
 
 Install this directory at `~/.claude/skills/publication-figure-design/`.
 Load `SKILL.md`; open only the relative guide, script, or asset needed for the task.

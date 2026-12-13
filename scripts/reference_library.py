@@ -1019,7 +1019,7 @@ class ReferenceLibrary:
         sort_by: Tuple[str, ...] = ("review_state", "aesthetic_desc", "tag_match", "created_desc"),
         limit: Optional[int] = None,
     ) -> List[VisualReference]:
-        """Query references using metadata filters.
+        """Query curated external references using metadata filters.
 
         Result eligibility and ranking (default):
         1. exclude pending/rejected; promoted entries before reviewed
@@ -1032,6 +1032,8 @@ class ReferenceLibrary:
         scored = []
         for ref in self.all():
             m = ref.metadata
+            if ref.scope != "references":
+                continue
             if figure_type is not None and normalize_figure_type(m.get("figure_type", "")) != normalize_figure_type(figure_type):
                 continue
             if review_status is None and not include_unreviewed and m.get("review_status") not in {"reviewed", "promoted"}:
@@ -1098,7 +1100,7 @@ class ReferenceLibrary:
         limit: int = 3,
         require_benchmark: bool = False,
     ) -> Dict[str, Any]:
-        """Recommend an explainable, task-compatible, diverse visual shortlist."""
+        """Recommend curated external references as an explainable shortlist."""
         canonical_type = normalize_figure_type(figure_type)
         if not canonical_type:
             raise ValueError("figure_type is required for candidate recommendation.")
@@ -1110,7 +1112,8 @@ class ReferenceLibrary:
 
         type_pool = [
             ref for ref in self.all()
-            if ref.id not in excluded
+            if ref.scope == "references"
+            and ref.id not in excluded
             and ref.metadata.get("review_status") in {"reviewed", "promoted"}
             and (
                 ref.metadata.get("lifecycle_state", "benchmarked") in {"benchmarked", "production"}

@@ -43,6 +43,30 @@ class SkillArchitectureTests(unittest.TestCase):
         self.assertIn("Create the requested figure, not a paperwork trail", self.skill)
         self.assertIn("Do not emit internal checklists or reports unless requested", self.skill)
 
+    def test_task_outputs_are_not_automatically_added_to_reference_library(self):
+        self.assertIn("Never copy a figure produced for", self.skill)
+        self.assertIn("tmp/generated-figures/", self.skill)
+        reference_guide = (ROOT / "references" / "visual-reference-library.md").read_text(encoding="utf-8")
+        self.assertIn("Do not call `archive_generated_figure()`", reference_guide)
+        self.assertIn("excluded from ordinary query/recommendation", reference_guide)
+        self.assertIn("user manually selects a generated figure", reference_guide.lower())
+
+    def test_default_agent_prompt_matches_the_direct_drawing_workflow(self):
+        metadata = yaml.safe_load((ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8"))
+        prompt = metadata["interface"]["default_prompt"].lower()
+        self.assertIn("plotting source directly", prompt)
+        self.assertIn("never auto-ingest task outputs", prompt)
+        self.assertIn("session runner is optional", prompt)
+        for term in ("scientificcontract", "designpacket", "rendertrace", "designpatch"):
+            self.assertNotIn(term, prompt)
+
+    def test_style_contract_is_applied_without_serializing_a_session(self):
+        self.assertIn("apply_style_spec_matplotlib()", self.skill)
+        self.assertIn("references/style-spec.md", self.skill)
+        style_reference = (ROOT / "references" / "style-spec.md").read_text(encoding="utf-8")
+        self.assertIn("Ordinary figure work", style_reference)
+        self.assertIn("does not need a `TaskSpec`", style_reference)
+
     def test_manifest_defines_workflow_stages_without_reading_lists(self):
         self.assertNotIn("always_load", self.manifest)
         self.assertNotIn("routes", self.manifest)

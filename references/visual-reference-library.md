@@ -3,6 +3,16 @@
 > On-demand reference for agents using `assets/visual-references/` during figure creation.
 > For full API and CLI details, see `scripts/reference_library.py`.
 
+## Keep generated deliverables out of reference intake
+
+Figures created for the current manuscript/task are outputs, not references. Save them
+to the requested project location, or to `tmp/generated-figures/` when the user wants a
+separate unapproved candidate folder. Do not call `archive_generated_figure()` or
+`ingest()` for those outputs unless the user explicitly asks for a separate intake.
+The user may manually copy a selected figure into `assets/visual-references/.staging/`
+and request intake later. Existing `generated-archive/` reconstruction assets remain
+validation material and are not ordinary recommendation candidates.
+
 ## Direct image intake (the normal user-facing entry point)
 
 When a user supplies a single image to save, the agent can complete the intake without
@@ -113,7 +123,7 @@ refs = ReferenceLibrary().query(
 
 Default retrieval limit is **3 references** per task. Normal queries return only `reviewed` or `promoted` entries; `pending` and `rejected` are quarantined unless maintenance code explicitly passes `include_unreviewed=True`. Open the pixels of every returned candidate considered for use. Metadata and contact sheets alone do not count as inspection.
 
-`reference_kind=exact_visual_source` means a separately cataloged original visual sample. It may be retrieved only after direct pixel review; a `generated-archive` independent reconstruction may be retrieved only after a passing source-to-render comparison. Never treat a matching family label, a successful render, or a source-specific blueprint as visual approval.
+`reference_kind=exact_visual_source` means a separately cataloged original visual sample. It may be retrieved only after direct pixel review. `generated-archive` assets are validation material and are excluded from ordinary query/recommendation, regardless of their review fields. If the user later chooses one as a reference, they can manually copy it into `.staging/` and request a separate intake. Never treat a matching family label, a successful render, or a source-specific blueprint as visual approval.
 
 For ordinary creation, if no reference matches, continue the normal workflow. For visual optimization, record the attempted taxonomy/tags and use `build_new`; do not fall back to an unreviewed reconstruction.
 
@@ -174,7 +184,9 @@ Natural-language intents map to existing API:
 
 | User says | Maps to |
 |---|---|
-| "把这张图存起来" / "这张我喜欢，收进参考库" | `ReferenceLibrary().ingest(...)` for external images; `archive_generated_figure(...)` for skill-generated images |
+| "把这张外部参考图存起来" | `ReferenceLibrary().ingest(...)` after inspecting its pixels and provenance |
+| A figure generated for the current task | Save to the manuscript output location or `tmp/generated-figures/`; do not ingest it automatically |
+| The user manually selects a generated figure for later reference intake | User copies it to `assets/visual-references/.staging/` and requests the separate intake workflow |
 | "找几个好看的 grouped violin" | `query(figure_type="GroupedViolin", ...)` |
 | "有没有 pastel 风格的 PCA 参考" | `query(figure_type="PCA", tags=["pastel"], ...)` |
 | "找 Nature 风格、4 组、简洁的小提琴图" | `query(figure_type="Violin", tags=["Nature", "minimal"], n_groups=4, ...)` |

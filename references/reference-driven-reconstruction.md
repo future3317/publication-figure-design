@@ -2,7 +2,12 @@
 
 Use this protocol when the user supplies, points to, selects, or explicitly asks to match a concrete reference image. It applies to both creating and revising figures.
 
-It also applies to every visual-optimization request. When no reference was supplied, select one from reviewed/promoted library entries using `visual-reference-library.md`; open the actual pixels before editing.
+Use this detailed protocol only when the user asks for a faithful reconstruction or a
+reference-led redesign. An ordinary revision or visual-polish request does not by itself
+require reference retrieval, a JSON contract, or a comparison report. If a user supplies
+a concrete image for matching, inspect its pixels and identify the visual features to
+preserve; use the full contract below when the requested fidelity or repeatability
+justifies that record.
 
 ## Iron rule
 

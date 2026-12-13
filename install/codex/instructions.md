@@ -23,7 +23,7 @@ Runtime bundle:
 - `sources/registry.yaml`
 - `docs/maintenance/runtime-and-evaluation.md`
 
-Generated: 2026-10-19 16:14 UTC
+Generated: 2026-11-03 02:52 UTC
 
 Load `SKILL.md` as the instruction entrypoint. When a route names a script,
 open only the referenced guide or asset needed for the current task. `pfd run`

@@ -1,4 +1,4 @@
 interface:
   display_name: "Publication Figure Design"
-  short_description: "Compile, reconstruct, and audit publication-grade scientific figures"
-  default_prompt: "Use $publication-figure-design for manuscript figures: build the ScientificContract, retrieve role-separated references, compile ReferenceDNA/StyleCapsule/JournalProfile into a DesignPacket, render with RenderTrace, apply deterministic DesignPatch repairs, and pass layered QA before export."
+  short_description: "Design and revise publication-grade scientific figures"
+  default_prompt: "Use $publication-figure-design for publication figures: work from the scientific brief and source data, apply relevant existing style and journal requirements, edit the plotting source directly, render, inspect the final-size output, and correct visible or checkable defects. Use references only when they materially help or the user requests them; never auto-ingest task outputs into the reference library. The pfd session runner is optional."

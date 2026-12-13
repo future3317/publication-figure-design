@@ -122,6 +122,8 @@ class MultiRoleReferenceRetriever:
             scored = []
             seen_content: set[str] = set()
             for meta in self.references:
+                if meta.get("scope", "references") != "references":
+                    continue
                 content_key = str(meta.get("sha256") or meta.get("image_path") or meta.get("id") or "")
                 if content_key in seen_content:
                     continue

@@ -23,7 +23,7 @@ Runtime bundle:
 - `sources/registry.yaml`
 - `docs/maintenance/runtime-and-evaluation.md`
 
-Generated: 2026-10-19 16:14 UTC
+Generated: 2026-11-03 02:52 UTC
 
 For publication-figure tasks, follow the canonical `SKILL.md` and open only the
 bundled resources needed for the current task. The CLI session runner is optional.

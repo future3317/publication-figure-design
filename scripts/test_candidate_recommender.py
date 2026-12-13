@@ -153,6 +153,17 @@ class CandidateRecommenderTests(unittest.TestCase):
         report = ReferenceLibrary(root=self.root).recommend_candidates("PCA")
         self.assertEqual(report["candidates"], [])
 
+    def test_generated_archive_is_not_returned_as_a_reference_candidate(self):
+        self.serial += 1
+        image = self.root / f"generated-{self.serial}.png"
+        image.write_bytes(b"\x89PNG\r\n\x1a\n" + bytes([self.serial]) * 8)
+        ref = self.lib.archive_generated_figure(image, "LineTrend")
+        self.lib.review(ref.id, 5, REVIEW)
+
+        self.assertEqual(self.lib.query(figure_type="LineTrend", include_unreviewed=True), [])
+        report = self.lib.recommend_candidates("LineTrend")
+        self.assertEqual(report["candidates"], [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

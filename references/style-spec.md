@@ -1,14 +1,16 @@
 # StyleSpec compilation
 
-`StyleSpec` is the single visual-language contract shared by matplotlib, SVG, and
-image-generation panels. It is compiled from a `JournalProfile`, a `StyleCapsule`, and
-inspected `ReferenceDNA`, then stored with the run; renderer defaults may fill only fields
-that the selected spec leaves optional.
+`StyleSpec` is the shared visual-language contract for the package's matplotlib, SVG,
+and image-generation helpers. In the optional session runner it can be compiled from a
+journal profile, style capsule, and inspected reference evidence. Ordinary figure work
+does not need a `TaskSpec`, `DesignPacket`, session file, or serialized style report:
+use applicable existing profile values in the plotting source, and use these helpers
+when the package is available and appropriate for the backend.
 
-The cross-family baseline is defined in `references/global-visual-language.md`: soft
-segmentation, short title hierarchy, structural whitespace, low-saturation semantic colors,
-and restrained legends/annotations. Compile those defaults into the spec before applying
-reference-specific tokens; do not leave them as prose-only guidance.
+The cross-family baseline is summarized in `SKILL.md` and detailed in
+`references/global-visual-language.md`. A house preference is not a journal mandate;
+select exact values from the requested venue, existing paper style, or concrete visual
+reference rather than applying a fixed palette, font, or size to every figure.
 
 ## Required groups
 
@@ -27,9 +29,11 @@ Use the shared implementations:
 - `apply_style_spec_svg()` for CSS/vector tokens;
 - `build_image_generation_style_prompt()` for image-rich panels.
 
-The same `StyleSpec` must be used before raster/vector composition and re-used by final
-QA. A fixed palette, Arial choice, or spine/grid convention is a fallback prior only; a
-concrete reference or explicit user requirement takes precedence.
+When using the package renderers, pass the same `StyleSpec` to rendering and applicable
+QA. For direct plotting, keep selected values in the source and verify the actual
+render. A fixed palette, Arial choice, or spine/grid convention is not a universal
+requirement; a concrete reference, active journal profile, existing paper style, or
+explicit user requirement takes precedence.
 
 ## Quality versus fidelity
 

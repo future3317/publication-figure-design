@@ -111,6 +111,10 @@ def build_coverage_report(library: Any) -> dict[str, Any]:
         for figure_type in lookup_types:
             for ref in library.query(figure_type=figure_type):
                 refs[ref.id] = ref
+            # Reviewed family seeds establish taxonomy coverage but are not
+            # recommendations for ordinary figure generation.
+            for ref in library.list(scope="family-seed", figure_type=figure_type, review_status="reviewed"):
+                refs[ref.id] = ref
         ids = sorted(refs)
         reviewed = [rid for rid in ids if getattr(refs[rid].metadata, "review_status", None) == "reviewed" or refs[rid].metadata.get("review_status") == "reviewed"]
         production_ready = [rid for rid in ids if refs[rid].metadata.get("production_ready") is True]

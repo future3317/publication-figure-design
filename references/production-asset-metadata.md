@@ -94,9 +94,9 @@ The agent still opens the preview PNG and verifies the script, but the metadata 
 
 A visual reference can become a production asset after review:
 
-1. User archives a generated figure with `archive_generated_figure(...)`.
-2. User reviews it and sets `review_status="reviewed"` and `production_ready=true`.
-3. Call `ProductionAssetLibrary.promote_from_visual_reference(ref_id, ...)`.
-4. The manager copies the archived code + image into `assets/figures/<figure_type>/`, writes `metadata.json`, and leaves the original reference unchanged.
+1. User explicitly selects a figure already reviewed as a visual reference. Ordinary task outputs are not automatically archived or ingested.
+2. The user places the selected image in `assets/visual-references/.staging/` and requests the separate intake/review workflow.
+3. After reference review, call `ProductionAssetLibrary.promote_from_visual_reference(ref_id, ...)` when the figure is also intended as a reusable production implementation.
+4. The manager copies the reviewed source/code into `assets/figures/<figure_type>/`, writes `metadata.json`, and leaves the original reference unchanged.
 
 Only `reviewed` + `production_ready` references can be promoted. The original reference stays in `assets/visual-references/` for provenance.
