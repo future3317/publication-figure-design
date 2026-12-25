@@ -1,4 +1,4 @@
-name: publication-figure-design gate
+name: publication-figure-design CI
 
 on:
   push:
@@ -8,15 +8,15 @@ permissions:
   contents: read
 
 jobs:
-  gate:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install runtime dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Run mandatory publication-figure-design gate
-        run: python scripts/ci_gate.py
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Run tests
+        run: python -m pytest -q --tb=short
